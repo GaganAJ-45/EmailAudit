@@ -1,0 +1,10 @@
+{% extends 'base.html' %}{% block title %}Process Email · Audit Pro{% endblock %}{% block content %}<p class="eyebrow">Email intake</p><h1>Process New Email</h1><section class="panel"><p>Paste the complete email text below. Available From, To, CC, Subject, and Date lines will be read automatically; the original text is preserved and analyzed using the configured local Ollama model.</p>
+<form id="process-email-form" method="post" novalidate>{% csrf_token %}<label for="id_email_text">Complete email</label>{{ form.email_text }}{% if form.email_text.errors %}<div class="form-errors" role="alert">{% for error in form.email_text.errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}{% if form.non_field_errors %}<div class="form-errors" role="alert">{{ form.non_field_errors }}</div>{% endif %}<div class="form-actions"><button type="submit" id="process-button">Process Email</button><button type="button" class="secondary" id="clear-email">Clear</button><span id="processing-indicator" class="loading-indicator" role="status" aria-live="polite" hidden><span class="spinner" aria-hidden="true"></span>Processing email…</span></div></form></section>
+<script>
+const emailForm=document.getElementById('process-email-form');
+const emailTextarea=document.getElementById('id_email_text');
+const processingIndicator=document.getElementById('processing-indicator');
+const processButton=document.getElementById('process-button');
+emailForm.addEventListener('submit',event=>{if(!emailTextarea.value.trim()){event.preventDefault();emailTextarea.setCustomValidity('Paste the email content before processing.');emailTextarea.reportValidity();emailTextarea.addEventListener('input',()=>emailTextarea.setCustomValidity(''),{once:true});return;}processingIndicator.hidden=false;processButton.disabled=true;});
+document.getElementById('clear-email').addEventListener('click',()=>{emailTextarea.value='';emailTextarea.setCustomValidity('');processingIndicator.hidden=true;processButton.disabled=false;emailTextarea.focus();});
+</script>{% endblock %}

@@ -1,0 +1,14 @@
+{% load static %}<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{% block title %}Audit Pro{% endblock %}</title><link rel="stylesheet" href="{% static 'css/site.css' %}"></head>
+<body><header class="topbar"><a class="brand" href="{% url 'home' %}">Audit Pro</a><nav aria-label="Main navigation">
+{% if user.is_authenticated %}<a href="{% url 'dashboard' %}">Dashboard</a>{% else %}<a href="{% url 'home' %}">Dashboard</a>{% endif %}
+<a href="{% url 'process-email' %}">Process Email</a><a href="{% url 'email-history' %}">Email History</a>
+{% if user.is_authenticated and current_role == 'Employee' %}<a href="{% url 'ticket-list' %}">My Tickets</a>{% elif user.is_authenticated and current_role %}<a href="{% url 'ticket-list' %}">Tickets</a>{% endif %}
+{% if user.is_authenticated %}
+{% if current_role == 'Admin' or current_role == 'Partner' or current_role == 'Manager' %}<a href="{% url 'dashboard' %}#approvals">Approvals</a><a href="{% url 'reports' %}">Reports</a>{% endif %}
+{% if current_role == 'Admin' or current_role == 'Manager' %}<a href="{% url 'team' %}">Team</a>{% endif %}
+{% if user.is_staff and current_role == 'Admin' %}<a href="{% url 'admin:auth_user_changelist' %}">Users</a><a href="{% url 'admin:employees_employee_changelist' %}">Employees</a><a href="{% url 'admin:clients_client_changelist' %}">Clients</a><a href="{% url 'admin:index' %}">Settings</a>{% endif %}
+<a href="{% url 'password_change' %}">Password</a><span class="user-tag">{{ user.get_username }} · {{ current_role|default:'No role' }}</span><form action="{% url 'logout' %}" method="post">{% csrf_token %}<button type="submit">Log out</button></form>
+{% endif %}</nav></header>
+{% if messages %}<div class="messages">{% for message in messages %}<p class="message {{ message.tags }}">{{ message }}</p>{% endfor %}</div>{% endif %}
+<main>{% block content %}{% endblock %}</main></body></html>
